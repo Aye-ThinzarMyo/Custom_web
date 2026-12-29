@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import ChatRoot from "./ChatRoot.jsx";
 
-const HOST = import.meta.env.VITE_CHAT_HOST;
-const SITE = import.meta.env.VITE_CHAT_SITE_KEY;
+const HOST = "https://cpbxapi.agbisp.net";
+const SITE = "fGoMziBYHP7y1nsEjTxofGPw";
 
 export default function App() {
   const [user, setUser] = useState(undefined); // undefined = still checking
@@ -17,7 +17,7 @@ console.log("hi")
     return (
       <main className="page">
         <h1>Setup needed</h1>
-        <p>Copy <code>.env.example</code> to <code>.env</code>, set the chat host and site key, then restart.</p>
+        
       </main>
     );
   }
