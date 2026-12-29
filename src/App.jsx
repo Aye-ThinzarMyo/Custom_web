@@ -6,7 +6,7 @@ const SITE = import.meta.env.VITE_CHAT_SITE_KEY;
 
 export default function App() {
   const [user, setUser] = useState(undefined); // undefined = still checking
-
+console.log("hi")
   useEffect(() => {
     fetch("/api/me")
       .then((r) => (r.ok ? r.json() : null))
