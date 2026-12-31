@@ -32,7 +32,10 @@ button:disabled { cursor: default; }
   color: #fff; display: grid; place-items: center;
   box-shadow: 0 12px 28px -6px color-mix(in srgb, var(--accent) 55%, transparent), 0 4px 10px rgba(15, 23, 42, .12);
   transition: transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s;
+  touch-action: none; user-select: none;
 }
+.launcher--dragging { cursor: grabbing; transition: box-shadow .2s; }
+.launcher--dragging:hover { transform: none; }
 .launcher:hover {
   transform: translateY(-3px) scale(1.04);
   box-shadow: 0 16px 34px -6px color-mix(in srgb, var(--accent) 65%, transparent), 0 6px 14px rgba(15, 23, 42, .14);
@@ -60,6 +63,9 @@ button:disabled { cursor: default; }
   background: #fff; border-radius: 18px; border: 1px solid #e8ecf4;
   box-shadow: 0 16px 40px -10px rgba(15, 23, 42, .2);
   animation: popIn .28s cubic-bezier(.2, .8, .2, 1) both;
+}
+.teaser--below::after {
+  top: -6px; bottom: auto; transform: rotate(225deg);
 }
 .teaser::after {
   content: ""; position: absolute; right: 22px; bottom: -6px; width: 12px; height: 12px;
@@ -428,11 +434,10 @@ button:disabled { cursor: default; }
 
 /* ------------------------------- Responsive ------------------------------- */
 @media (max-width: 480px) {
-  .launcher { right: 16px; bottom: 16px; width: 56px; height: 56px; }
-  .teaser { right: 16px; bottom: 82px; width: min(280px, calc(100vw - 32px)); }
+  .launcher { width: 56px; height: 56px; }
+  .teaser { width: min(280px, calc(100vw - 32px)); }
   .panel {
-    right: 8px; left: 8px; bottom: 82px; width: auto;
-    height: min(640px, calc(100dvh - 96px)); border-radius: 20px;
+    border-radius: 20px;
   }
   .msg { max-width: 89%; }
 }

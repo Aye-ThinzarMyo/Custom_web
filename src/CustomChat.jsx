@@ -163,24 +163,166 @@ function FileAttachment({ file }) {
 }
 
 /* ------------------------------- Chat Bubble ------------------------------ */
+const BUBBLE_SIZE = 60;
+const BUBBLE_MARGIN = 22;
+const POS_KEY = "octovoz-chat-bubble-pos";
+
+function defaultBubblePos(size = BUBBLE_SIZE) {
+  if (typeof window === "undefined") return { x: 0, y: 0 };
+  return { x: window.innerWidth - size - BUBBLE_MARGIN, y: window.innerHeight - size - BUBBLE_MARGIN };
+}
+
+function clampBubblePos(pos, size = BUBBLE_SIZE) {
+  if (typeof window === "undefined") return pos;
+  const pad = 8;
+  return {
+    x: Math.min(Math.max(pad, pos.x), Math.max(pad, window.innerWidth - size - pad)),
+    y: Math.min(Math.max(pad, pos.y), Math.max(pad, window.innerHeight - size - pad)),
+  };
+}
+
+function readBubblePos(size) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(POS_KEY) || "null");
+    if (raw && Number.isFinite(raw.x) && Number.isFinite(raw.y)) return clampBubblePos(raw, size);
+  } catch { /* ignore */ }
+  return defaultBubblePos(size);
+}
+
+function panelLayout(pos, launcherSize) {
+  if (typeof window === "undefined") {
+    return { panel: {}, teaser: {}, placeAbove: true };
+  }
+  const pad = 8;
+  const gap = 12;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const mobile = vw <= 480;
+  const panelW = mobile ? vw - 16 : Math.min(400, vw - 32);
+  const panelH = Math.min(mobile ? Math.round(vh * 0.72) : 630, vh - (mobile ? 96 : 122));
+
+  let left;
+  if (mobile) {
+    left = pad;
+  } else {
+    const launcherCenter = pos.x + launcherSize / 2;
+    left = launcherCenter > vw / 2 ? pos.x + launcherSize - panelW : pos.x;
+    left = Math.min(Math.max(pad, left), vw - panelW - pad);
+  }
+
+  const spaceAbove = pos.y - pad;
+  const spaceBelow = vh - (pos.y + launcherSize) - pad;
+  const placeAbove = spaceAbove >= panelH + gap || spaceAbove >= spaceBelow;
+  let top = placeAbove ? pos.y - gap - panelH : pos.y + launcherSize + gap;
+  top = Math.min(Math.max(pad, top), vh - panelH - pad);
+
+  const panel = {
+    left,
+    top,
+    right: "auto",
+    bottom: "auto",
+    width: mobile ? "auto" : panelW,
+    height: panelH,
+  };
+  if (mobile) { panel.left = 8; panel.right = 8; }
+
+  const teaserW = Math.min(280, vw - 32);
+  let teaserLeft = pos.x + launcherSize / 2 - teaserW / 2;
+  teaserLeft = Math.min(Math.max(pad, teaserLeft), vw - teaserW - pad);
+  const teaserTop = placeAbove ? pos.y - gap - 10 - 86 : pos.y + launcherSize + gap;
+  const teaser = {
+    left: teaserLeft,
+    top: Math.min(Math.max(pad, teaserTop), vh - 120),
+    right: "auto",
+    bottom: "auto",
+    width: teaserW,
+  };
+
+  return { panel, teaser, placeAbove };
+}
+
 export default function CustomChat({ userName }) {
   const { open, setOpen, unread } = useChatStatus();
   const { accent } = useChat();
   const [teaserClosed, setTeaserClosed] = useState(false);
   const launcherRef = useRef(null);
+  const dragRef = useRef(null);
+  const suppressClickRef = useRef(false);
+  const [dragging, setDragging] = useState(false);
+  const [launcherSize, setLauncherSize] = useState(() => (typeof window !== "undefined" && window.innerWidth <= 480 ? 56 : 60));
+  const [pos, setPos] = useState(() => readBubblePos(typeof window !== "undefined" && window.innerWidth <= 480 ? 56 : 60));
+
+  useEffect(() => {
+    const sync = () => {
+      const size = window.innerWidth <= 480 ? 56 : 60;
+      setLauncherSize(size);
+      setPos((p) => clampBubblePos(p, size));
+    };
+    sync();
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
+  }, []);
+
+  useEffect(() => {
+    try { localStorage.setItem(POS_KEY, JSON.stringify(pos)); } catch { /* ignore */ }
+  }, [pos]);
 
   const closePanel = useCallback(() => {
     setOpen(false);
     setTimeout(() => launcherRef.current?.focus(), 0);
   }, [setOpen]);
 
+  const onLauncherPointerDown = (e) => {
+    if (e.button !== 0) return;
+    dragRef.current = {
+      id: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      originX: pos.x,
+      originY: pos.y,
+      moved: false,
+    };
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* synthetic events in tests */ }
+  };
+
+  const onLauncherPointerMove = (e) => {
+    const d = dragRef.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+    if (!d.moved && Math.hypot(dx, dy) < 6) return;
+    if (!d.moved) {
+      d.moved = true;
+      setDragging(true);
+    }
+    setPos(clampBubblePos({ x: d.originX + dx, y: d.originY + dy }, launcherSize));
+  };
+
+  const finishDrag = (e) => {
+    const d = dragRef.current;
+    if (!d || d.id !== e.pointerId) return;
+    if (d.moved) suppressClickRef.current = true;
+    dragRef.current = null;
+    setDragging(false);
+  };
+
+  const onLauncherClick = () => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
+    setOpen(!open);
+  };
+
+  const layout = panelLayout(pos, launcherSize);
+
   const ui = (
     <div className="chat" style={{ "--accent": accent || "#5b4bff" }}>
       {/* stays mounted when closed, so the draft and conversation are kept */}
-      <ChatPanel userName={userName} open={open} onClose={closePanel} />
+      <ChatPanel userName={userName} open={open} onClose={closePanel} layoutStyle={layout.panel} />
 
       {!open && !teaserClosed && (
-        <div className="teaser">
+        <div className={cx("teaser", !layout.placeAbove && "teaser--below")} style={layout.teaser}>
           <button type="button" className="teaser-close" onClick={() => setTeaserClosed(true)} aria-label="Dismiss greeting">
             <CloseIcon size={14} />
           </button>
@@ -197,11 +339,17 @@ export default function CustomChat({ userName }) {
       <button
         ref={launcherRef}
         type="button"
-        className={cx("launcher", open && "launcher--open")}
-        onClick={() => setOpen(!open)}
+        draggable={false}
+        className={cx("launcher", open && "launcher--open", dragging && "launcher--dragging")}
+        style={{ left: pos.x, top: pos.y, right: "auto", bottom: "auto" }}
+        onPointerDown={onLauncherPointerDown}
+        onPointerMove={onLauncherPointerMove}
+        onPointerUp={finishDrag}
+        onPointerCancel={finishDrag}
+        onClick={onLauncherClick}
         aria-expanded={open}
-        aria-label={open ? "Close chat" : "Open chat"}
-        title={open ? "Close chat" : "Chat with us"}
+        aria-label={open ? "Close chat" : "Open chat (drag to move)"}
+        title={open ? "Close chat" : "Chat with us (drag to move)"}
       >
         <span className="launcher-icon launcher-icon--chat"><ChatBubbleIcon size={28} /></span>
         <span className="launcher-icon launcher-icon--close"><CloseIcon size={26} /></span>
@@ -224,7 +372,7 @@ const QUICK_STARTS = [
   { icon: "✨", label: "Pricing & plans", text: "Hi! Can you tell me about pricing and plans?" },
 ];
 
-function ChatPanel({ userName, open, onClose }) {
+function ChatPanel({ userName, open, onClose, layoutStyle }) {
   const { client, config, configError } = useChat();
   const { online, connection } = useChatStatus();
   const list = useConversations();
@@ -496,7 +644,7 @@ function ChatPanel({ userName, open, onClose }) {
   const problem = configError || conv.error || error;
 
   return (
-    <section className={cx("panel", open && "panel--open")} hidden={!open} role="dialog" aria-label="Chat with us">
+    <section className={cx("panel", open && "panel--open")} hidden={!open} role="dialog" aria-label="Chat with us" style={layoutStyle}>
       <header className="panel-header">
         {showList && !blocked ? (
           <div className="header-left">
