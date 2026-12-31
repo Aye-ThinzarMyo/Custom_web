@@ -11,7 +11,6 @@
   "dependencies": {
     "@octovoz/chat-core": "^0.1.0",
     "@octovoz/chat-react": "^0.1.0",
-    "@octovoz/chat-server": "^0.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

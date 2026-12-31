@@ -120,7 +120,7 @@ function makeReplyText(quote, body) {
 function friendlyError(err) {
   if (!err) return "";
   switch (err.type) {
-    case "IDENTITY_REQUIRED": return "Please sign in to start a chat.";
+    case "IDENTITY_REQUIRED": return "This chat channel only accepts signed-in visitors. Turn off identity requirement in the channel settings to allow guest chat.";
     case "ORIGIN_NOT_ALLOWED": return "This website is not on the Allowed domains list for this chat channel. Add this address in the OctoVoz portal.";
     case "CHAT_UNAVAILABLE": return "Chat is temporarily unavailable. Please try again shortly.";
     case "RATE_LIMITED": return "Too many messages right now. Please wait a moment and try again.";
@@ -187,7 +187,7 @@ export default function CustomChat({ userName }) {
           <button type="button" className="teaser-open" onClick={() => { setTeaserClosed(true); setOpen(true); }}>
             <span className="teaser-avatar"><HeadsetIcon size={20} /></span>
             <span className="teaser-text">
-              <strong>Hi {userName}! 👋</strong>
+              <strong>{userName ? `Hi ${userName}!` : "Hi there!"} 👋</strong>
               <span>Need a hand? Chat with our team.</span>
             </span>
           </button>
@@ -353,7 +353,7 @@ function ChatPanel({ userName, open, onClose }) {
         id: m.id,
         mine: m.from === "visitor",
         from: m.from,
-        sender: m.from === "visitor" ? userName : m.agent?.name || (m.from === "bot" ? "Bot" : "Support"),
+        sender: m.from === "visitor" ? userName || "You" : m.agent?.name || (m.from === "bot" ? "Bot" : "Support"),
         at: m.at,
         quote: parsed.quote,
         text: parsed.body,
@@ -367,7 +367,7 @@ function ChatPanel({ userName, open, onClose }) {
         echoId: p.echoId,
         mine: true,
         from: "visitor",
-        sender: userName,
+        sender: userName || "You",
         at: p.at,
         quote: parsed.quote,
         text: parsed.body || (p.fileName ? `📎 ${p.fileName}` : ""),
@@ -662,7 +662,7 @@ function Welcome({ userName, disabled, connecting, onPick }) {
     <div className="welcome">
       <div className="welcome-hero">
         <span className="welcome-logo"><HeadsetIcon size={28} /></span>
-        <h2>Hi {userName}! 👋</h2>
+        <h2>{userName ? `Hi ${userName}!` : "Hi there!"} 👋</h2>
         <p>Welcome! How can we help you today? Send us a message below, or pick a topic to get started.</p>
       </div>
       <div className="quick-list" role="group" aria-label="Quick start topics">

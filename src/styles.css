@@ -2,9 +2,7 @@
 html, body { margin: 0; padding: 0; }
 body {
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  background: radial-gradient(1200px 600px at 85% -10%, #e0e7ff 0%, transparent 55%),
-              radial-gradient(900px 500px at -10% 10%, #ede9fe 0%, transparent 50%),
-              #f6f8fc;
+  background: #ffffff;
   color: #0f172a;
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
@@ -12,89 +10,7 @@ body {
 button, input, textarea { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
-
-/* ------------------------------ Demo page --------------------------------- */
-.page { max-width: 960px; margin: 0 auto; padding: 28px 22px 80px; }
-.topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 36px; gap: 12px; }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: -0.02em; }
-.brand em { font-style: normal; font-weight: 500; color: #64748b; margin-left: 2px; }
-.brand-mark {
-  width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center;
-  background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; font-weight: 800; font-size: 18px;
-  box-shadow: 0 6px 16px -6px rgba(79, 70, 229, .6);
-}
-.user-menu { display: flex; align-items: center; gap: 10px; }
-.user-pill {
-  display: inline-flex; align-items: center; gap: 7px; background: #fff; border: 1px solid #e2e8f0;
-  padding: 6px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: #1e293b;
-}
-.user-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
-.ghost-btn {
-  border: 1px solid #e2e8f0; background: #fff; color: #475569; border-radius: 10px;
-  padding: 6px 12px; font-size: 13px; font-weight: 600;
-}
-.ghost-btn:hover { background: #f8fafc; color: #0f172a; }
-
-.hero-card, .login-card {
-  background: rgba(255, 255, 255, .94);
-  border: 1px solid rgba(226, 232, 240, .9); border-radius: 26px;
-  padding: 40px 38px; box-shadow: 0 20px 50px -20px rgba(15, 23, 42, .12);
-}
-.eyebrow {
-  display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
-  color: #4f46e5; background: #eef2ff; padding: 5px 11px; border-radius: 999px; margin-bottom: 14px;
-}
-.hero-card h1 { margin: 0 0 12px; font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.03em; line-height: 1.12; }
-.lead { margin: 0; font-size: 16.5px; line-height: 1.6; color: #475569; max-width: 620px; }
-.cta-row { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin: 26px 0 30px; }
-.cta-btn {
-  display: inline-flex; align-items: center; justify-content: center; border: 0;
-  background: linear-gradient(135deg, #4f46e5, #6d28d9); color: #fff; font-weight: 650; font-size: 15px;
-  padding: 12px 22px; border-radius: 13px; box-shadow: 0 10px 24px -8px rgba(79, 70, 229, .55);
-  transition: transform .15s, filter .15s;
-}
-.cta-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.05); }
-.cta-btn:disabled { opacity: .6; }
-.cta-hint { font-size: 13.5px; color: #64748b; }
-.feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 22px; }
-.feature-card { background: #f8fafc; border: 1px solid #eef2f7; border-radius: 18px; padding: 18px; }
-.feature-icon { font-size: 24px; display: block; margin-bottom: 10px; }
-.feature-card h3 { margin: 0 0 6px; font-size: 15px; font-weight: 650; }
-.feature-card p { margin: 0; font-size: 13px; line-height: 1.55; color: #64748b; }
-kbd {
-  font-family: inherit; font-size: 11px; background: #fff; border: 1px solid #cbd5e1;
-  border-bottom-width: 2px; border-radius: 5px; padding: 1px 5px; color: #334155;
-}
-.hint { color: #64748b; font-size: 13px; margin: 10px 0 0; }
-.center { text-align: center; }
-
-.login-card { max-width: 420px; margin: 20px auto 0; text-align: center; padding: 34px 30px; }
-.login-logo {
-  width: 54px; height: 54px; margin: 0 auto 14px; border-radius: 18px; display: grid; place-items: center;
-  font-size: 26px; background: #eef2ff;
-}
-.login-card h1 { margin: 0 0 6px; font-size: 23px; letter-spacing: -0.02em; }
-.account-pills { display: flex; gap: 8px; justify-content: center; margin: 20px 0 16px; }
-.account-pill {
-  border: 1px solid #e2e8f0; background: #f8fafc; color: #475569; border-radius: 999px;
-  padding: 6px 14px; font-size: 13px; font-weight: 600;
-}
-.account-pill--active { border-color: #4f46e5; background: #eef2ff; color: #4338ca; }
-.login { display: grid; gap: 14px; text-align: left; }
-.login label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: #334155; }
-.login input {
-  padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px;
-  background: #fff; color: #0f172a; outline: none; transition: border-color .15s, box-shadow .15s;
-}
-.login input:focus { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, .12); }
-.login code { background: #f1f5f9; padding: 1px 5px; border-radius: 5px; font-size: 12px; }
-.error { color: #dc2626; font-size: 13px; margin: 4px 0; }
-
-@media (max-width: 720px) {
-  .hero-card, .login-card { padding: 26px 20px; }
-  .feature-grid { grid-template-columns: 1fr; }
-  .brand em { display: none; }
-}
+.config-hint { padding: 24px; color: #475569; font-size: 14px; }
 
 /* ==========================================================================
    CUSTOM CHAT BUBBLE UI
