@@ -1,7 +1,7 @@
 import ChatRoot from "./ChatRoot.jsx";
 
-const HOST = import.meta.env.VITE_CHAT_HOST || "https://cpbxapi.agbisp.net";
-const SITE = import.meta.env.VITE_CHAT_SITE_KEY || "fGoMziBYHP7y1nsEjTxofGPw";
+const HOST = "https://cpbxapi.agbisp.net";
+const SITE = "fGoMziBYHP7y1nsEjTxofGPw";
 
 export default function App() {
   if (!HOST || !SITE) {
